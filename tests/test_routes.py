@@ -75,18 +75,27 @@ def test_teacher_dashboard_says_what_is_true_now(client):
     assert "đừng để học sinh nhập thông tin thật" not in page.lower()
 
 
-def test_legal_notice_exists_and_is_linked_everywhere(client):
+def test_the_legal_documents_are_linked_from_inside_the_app(client):
+    """LEGAL.md đã bỏ. Ba văn bản trong ứng dụng là nơi duy nhất còn khai
+    chuyện dữ liệu, nên mọi trang phải với tới được chúng."""
+    login_independent(client)
+    page = client.get("/trang-ca-nhan").text
+    for duong_dan in ["/chinh-sach-rieng-tu", "/dieu-khoan", "/chinh-sach-cookie"]:
+        assert duong_dan in page, duong_dan
+        assert client.get(duong_dan).status_code == 200, duong_dan
+
+
+def test_no_page_still_points_at_the_deleted_legal_file(client):
+    """Xoá tệp mà quên đường dẫn thì người đọc bấm vào một trang 404 ở chỗ lẽ
+    ra phải là lời khai về dữ liệu của họ."""
     from pathlib import Path
 
-    legal = Path("LEGAL.md").read_text(encoding="utf-8")
-    for heading in ["Tuyên bố về bản mẫu", "Dữ liệu đi những đâu", "Trách nhiệm pháp lý"]:
-        assert heading in legal, heading
-    assert "111" in legal
+    for ten in ["README.md", "DISCLAIMER.md"]:
+        assert "LEGAL.md" not in Path(ten).read_text(encoding="utf-8"), ten
 
-    assert "LEGAL.md" in Path("README.md").read_text(encoding="utf-8")
-
-    login_independent(client)
-    assert "LEGAL.md" in client.get("/trang-ca-nhan").text
+    login_teacher(client)
+    for url in ["/", "/trang-ca-nhan", "/ve-chung-toi", "/giao-vien"]:
+        assert "LEGAL.md" not in client.get(url).text, url
 
 
 def test_field_page_explains_how_scenarios_are_built(client):
@@ -133,9 +142,9 @@ def test_landing_roadmap_has_all_three_stops(client):
     assert page.count("Thay vào đó") == 3
 
 
-def test_about_page_still_reaches_the_legal_notice(client):
+def test_about_page_still_reaches_the_legal_documents(client):
     page = client.get("/ve-chung-toi").text
-    assert "LEGAL.md" in page
+    assert "/chinh-sach-rieng-tu" in page
     assert "Nguyên tắc chúng tôi giữ" in page
 
 

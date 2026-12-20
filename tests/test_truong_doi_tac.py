@@ -167,7 +167,7 @@ def test_can_teach_needs_both_the_role_and_an_active_account():
 
 
 def test_a_new_class_records_which_school_holds_the_data(client):
-    """LEGAL.md đặt nhà trường là bên kiểm soát dữ liệu. Suy ngược từ giáo viên
+    """Nhà trường là bên kiểm soát dữ liệu. Suy ngược từ giáo viên
     thì giáo viên chuyển trường sẽ kéo theo cả lớp cũ."""
     db = SessionLocal()
     try:

@@ -36,4 +36,4 @@ Phần mềm được cung cấp nguyên trạng, **không kèm bảo đảm dư
 
 ---
 
-Chi tiết đầy đủ về lưu trữ dữ liệu, đường đi của dữ liệu, khung pháp lý Việt Nam cần đối chiếu và danh sách việc bắt buộc phải làm trước khi dùng thật: **[LEGAL.md](LEGAL.md)**.
+Chi tiết đầy đủ về dữ liệu được lưu ra sao và ai đọc được: **[Chính sách riêng tư](https://www.gals.com.vn/chinh-sach-rieng-tu)** và **[Điều khoản sử dụng](https://www.gals.com.vn/dieu-khoan)** trong ứng dụng.

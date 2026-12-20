@@ -156,7 +156,7 @@ Thêm một tầng **quy đổi chính tả teen** chỉ dùng cho nhánh khủn
 
 ### Giai đoạn 10 — Ranh giới giữa bản mẫu và dùng thật
 
-Câu hỏi "lưu và công bố nhật ký của học sinh có vấn đề pháp lý không" dẫn tới một tài liệu riêng ở gốc kho mã: [LEGAL.md](../LEGAL.md), kèm khối cảnh báo trong Trang giáo viên và ở chân mọi trang.
+Câu hỏi "lưu và công bố nhật ký của học sinh có vấn đề pháp lý không" dẫn tới ba văn bản trong chính ứng dụng — chính sách riêng tư, điều khoản sử dụng và chính sách cookie — kèm khối cảnh báo trong Trang giáo viên và ở chân mọi trang.
 
 Ba điều đáng nói nhất:
 

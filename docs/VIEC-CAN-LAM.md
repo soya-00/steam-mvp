@@ -60,7 +60,8 @@ Ba nhóm nghề trong bảng phân loại **chưa có kịch huống**:
 - [ ] Quy hoạch, môi trường — *sản phẩm cấp 3: kịch bản sử dụng không gian hoặc giao thông*
 - [ ] Truyền thông, ngôn ngữ — *sản phẩm cấp 3: thông điệp cho từng nhóm đối tượng*
 
-Cách viết xem [Hướng dẫn kỹ thuật](KY-THUAT.md#thêm-kịch-huống-mới).
+Định dạng kịch huống nằm trong `data/scenarios.json`; các trường bắt buộc và
+phần kiểm tra khi nạp nằm ở `app/scenarios.py`.
 
 ---
 
@@ -154,7 +155,7 @@ SQLite gánh một lớp (~40 học sinh) thoải mái, và mọi trang đều r
 
 ### Việc kỹ thuật phát sinh từ rà soát pháp lý
 
-Xem [LEGAL.md](../LEGAL.md) cho bối cảnh đầy đủ.
+Bối cảnh đầy đủ nằm trong ba văn bản pháp lý của ứng dụng (`app/templates/phap_ly/`).
 
 - [ ] **Kiểm soát `journal_entries.image_url`.** Đây là đường dẫn tự do do học sinh dán vào, được render thẳng vào `<img src>` trên **trang công khai**. Bộ lọc chỉ soi chữ, không soi liên kết hay ảnh. Học sinh có thể công bố ảnh bất kỳ, kể cả một pixel theo dõi thu địa chỉ IP của mọi em vào xem. **Chỗ hở sắc nhất còn lại.** Cần danh sách nguồn cho phép hoặc tự lưu ảnh.
 - [x] **Ngưỡng an toàn tường minh cho Gemini** — trước đây chạy mặc định của nhà cung cấp.

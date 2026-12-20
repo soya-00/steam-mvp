@@ -7,6 +7,8 @@ duy nhất dễ sai đến mức nguy hiểm — là **thứ tự nối tài kho
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from app import oauth
@@ -131,6 +133,11 @@ def test_no_client_secret_is_ever_committed():
         ["git", "ls-files"], capture_output=True, text=True, check=True
     ).stdout.split()
     for ten in theo_doi:
-        if ten.endswith((".py", ".html", ".json", ".yaml", ".yml", ".md")):
-            noi_dung = open(ten, encoding="utf-8", errors="ignore").read()
-            assert tien_to not in noi_dung, ten
+        if not ten.endswith((".py", ".html", ".json", ".yaml", ".yml", ".md")):
+            continue
+        # `git ls-files` đọc chỉ mục, nên một tệp vừa xoá mà chưa commit vẫn
+        # nằm trong danh sách. Bỏ qua tệp không còn trên đĩa, thay vì để bài
+        # canh khoá bí mật gãy vì một lý do chẳng liên quan gì tới bí mật.
+        if not Path(ten).exists():
+            continue
+        assert tien_to not in Path(ten).read_text(encoding="utf-8", errors="ignore"), ten

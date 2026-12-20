@@ -241,7 +241,7 @@ def signup_submit(
     )
     if age < MIN_AGE and (PILOT_16_PLUS or not has_class):
         # Tuổi tự khai không phải là xác minh — đây là chỉ dẫn đường đi, và cả
-        # giao diện lẫn LEGAL.md đều nói đúng như vậy.
+        # giao diện lẫn văn bản pháp lý đều nói đúng như vậy.
         #
         # Trong đợt thử nghiệm 16+, mã lớp không mở được cánh cửa này nữa: lối
         # cũ dựa vào việc nhà trường đã xin phép gia đình, mà đợt này không có

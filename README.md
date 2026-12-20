@@ -5,18 +5,16 @@
 
 ### 👉 [Dùng thử tại steam-mvp.onrender.com](https://steam-mvp.onrender.com)
 
-Không cần cài gì, không cần đăng ký. Ở màn hình đăng nhập có mục **Demo nhanh** — bấm một nút là vào thẳng.
+Xem thử các tình huống không cần đăng ký. Muốn làm thử thì đăng ký một tài khoản — mỗi người một tài khoản riêng.
 
 > Lần vào đầu tiên có thể mất 30–60 giây vì máy chủ miễn phí đang "ngủ dậy".
 
 > [!IMPORTANT]
-> **Đây là bản mẫu trình diễn, chưa có tài khoản riêng cho từng người.**
-> Cả ứng dụng hiện chỉ có **ba tài khoản dùng chung** — mọi người đăng nhập đều rơi vào
-> một trong ba tài khoản đó, nên **ai cũng đọc được bài của người khác**.
-> Những gì bạn viết **có được ghi lên máy chủ**, nhưng bị xoá sạch mỗi lần máy chủ khởi
-> động lại. Đừng nhập thông tin thật và đừng dùng bản này để chạy thử với học sinh thật.
-> Đọc **[DISCLAIMER.md](DISCLAIMER.md)** trước — bốn điều cần biết ngay. Chi tiết đầy đủ về
-> lưu trữ dữ liệu, khung pháp lý và việc bắt buộc phải làm trước: **[LEGAL.md](LEGAL.md)**.
+> **Đây vẫn là bản đang thử nghiệm.** Mỗi người một tài khoản riêng, mật khẩu băm bằng
+> Argon2id, và **bài viết ở lại** qua mỗi lần khởi động lại. Giáo viên chỉ đọc được phần
+> học sinh **đã nộp trong lớp của chính họ**.
+> Dù vậy, đừng nhập thông tin thật không cần thiết — số điện thoại, địa chỉ nhà, email cá nhân.
+> Đọc **[DISCLAIMER.md](DISCLAIMER.md)** trước — bốn điều cần biết ngay.
 
 ---
 
@@ -70,9 +68,7 @@ Tạo lớp → đọc mã lớp cho học sinh → giao nhiệm vụ → đọc
 
 **Dạy được không cần thiết bị.** Khi giao nhiệm vụ làm tại lớp, có nút **in tài liệu** — kèm hướng dẫn ngắn cho thầy cô. Học sinh chỉ cần giấy và bút. Không có máy in cũng dạy được: đọc to phần bối cảnh, chép câu hỏi lên bảng.
 
-**Quyền riêng tư — thiết kế là vậy, bản mẫu thì chưa:** ý định của sản phẩm là học sinh không nhập mã lớp thì không giáo viên nào xem được bài của em, và đó là mặc định chứ không phải tuỳ chọn phải đi tìm.
-
-> Nhưng **bản mẫu hiện tại chưa làm được điều đó**, vì chưa có tài khoản riêng cho từng người: mọi người dùng chung ba tài khoản có sẵn. Ranh giới riêng tư giữa các học sinh **chỉ tồn tại trên thiết kế**, chưa có thật trong bản đang chạy. Xem [LEGAL.md](LEGAL.md).
+**Quyền riêng tư là mặc định, không phải tuỳ chọn phải đi tìm:** học sinh không vào lớp nào thì không giáo viên nào đọc được bài của em. Vào lớp rồi thì giáo viên lớp đó đọc được **phần em đã nộp**, còn phần em viết mà chưa nộp thì không. Rời lớp có hiệu lực ngay, không cần ai duyệt.
 
 ---
 
@@ -100,11 +96,9 @@ Chạy bộ kiểm thử (không bắt buộc): `pip install -r requirements-dev
 ## Tài liệu thêm
 
 - [Nhật ký thiết kế](docs/NHAT-KY-THIET-KE.md) — vì sao sản phẩm được làm như hiện tại: từng giai đoạn, quyết định đã chốt, lỗi đã gặp và hướng đi tiếp
-- [Hướng dẫn kỹ thuật](docs/KY-THUAT.md) — kiến trúc, cách thêm kịch huống, cách deploy, cách bật AI
 - [Việc cần làm tiếp](docs/VIEC-CAN-LAM.md) — khả năng tiếp cận, các nhóm nghề chưa có kịch huống
 - [**Tuyên bố miễn trừ**](DISCLAIMER.md) — bản rút gọn, bốn điều cần biết trước khi dùng
-- [**Tuyên bố pháp lý và dữ liệu**](LEGAL.md) — dữ liệu được lưu ra sao, đi những đâu, ai chịu trách nhiệm, và phải làm gì trước khi dùng với học sinh thật
 
 ---
 
-*Dữ liệu gieo sẵn trong ứng dụng là dữ liệu giả định. Những gì người dùng tự viết thì được ghi lên máy chủ, dùng chung giữa mọi người, và bị xoá mỗi lần máy chủ khởi động lại.*
+*Số liệu trong các tình huống là dữ liệu giả định. Ứng dụng không tự gieo dữ liệu: một cơ sở dữ liệu mới là cơ sở dữ liệu trống. Những gì người dùng tự viết được ghi lên máy chủ và ở lại.*

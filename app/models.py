@@ -99,7 +99,7 @@ class Class(Base):
     # mọi bản thầy cô đã tải về trước đó, mà không có gì báo.
     roster_prefix: Mapped[str] = mapped_column(String(20), default="", server_default="")
 
-    # Lưu thẳng chứ không suy ra từ giáo viên: theo LEGAL.md nhà trường là bên
+    # Lưu thẳng chứ không suy ra từ giáo viên: nhà trường mới là bên
     # kiểm soát dữ liệu, nên giáo viên chuyển trường không được kéo theo lớp cũ.
     school_id: Mapped[int | None] = mapped_column(
         ForeignKey("schools.id"), nullable=True, index=True

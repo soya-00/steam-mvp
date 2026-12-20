@@ -159,37 +159,37 @@ def test_the_terms_promise_no_training_on_student_writing(client):
     assert "huấn luyện mô hình trí tuệ nhân tạo" in page
 
 
-def test_the_privacy_page_names_the_same_ai_vendor_as_legal_md(client):
-    """Trang chính sách không được lệch khỏi LEGAL.md về chuyện dữ liệu ra
-    nước ngoài. Đổi nhà cung cấp mà quên một trong hai chỗ là bài này đỏ."""
+def test_the_privacy_page_names_an_ai_vendor(client):
+    """Chuyển dữ liệu ra nước ngoài thì phải khai ai nhận.
+
+    Trước đây bài này đối chiếu trang chính sách với LEGAL.md. Tệp đó đã bỏ,
+    nên trang chính sách giờ là nơi duy nhất còn khai — và vì thế nó phải tự
+    đứng vững."""
     page = client.get("/chinh-sach-rieng-tu").text
-    legal = Path("LEGAL.md").read_text(encoding="utf-8")
-
-    ten_nha_cung_cap = ["OpenAI", "Google", "Gemini"]
-    tren_trang = {t for t in ten_nha_cung_cap if t in page}
-    trong_legal = {t for t in ten_nha_cung_cap if t in legal}
-
-    assert tren_trang, "Trang chính sách không nêu nhà cung cấp AI nào."
-    assert tren_trang & trong_legal, f"Trang nói {tren_trang}, LEGAL.md nói {trong_legal}."
+    assert {t for t in ["OpenAI", "Google", "Gemini"] if t in page}, (
+        "Trang chính sách không nêu nhà cung cấp AI nào."
+    )
 
 
-def test_the_docs_admit_it_when_the_code_calls_a_different_vendor():
+def test_the_privacy_page_admits_it_when_the_code_calls_a_different_vendor(client):
     """Nhà cung cấp đã chốt là OpenAI, nhưng mã vẫn đang gọi Gemini.
 
-    Chừng nào còn lệch thì LEGAL.md phải nói thẳng ra. Chuyển mã xong thì bài
-    này tự hết tác dụng — không còn `app/gemini.py` thì không còn gì để khai.
+    Chừng nào còn lệch thì trang chính sách phải nói thẳng ra — đối chiếu với
+    chính mã nguồn, không với một tài liệu khác có thể mục đi cùng nhau. Chuyển
+    mã xong thì bài này tự hết tác dụng.
     """
     goc = Path(__file__).resolve().parent.parent
-    con_goi_gemini = (goc / "app" / "gemini.py").exists()
-    legal = (goc / "LEGAL.md").read_text(encoding="utf-8")
+    page = client.get("/chinh-sach-rieng-tu").text
 
-    if con_goi_gemini:
-        assert "app/gemini.py" in legal, (
-            "Mã còn gọi Gemini mà LEGAL.md không nói. Hoặc chuyển mã sang "
-            "OpenAI, hoặc khai rõ tình trạng hiện tại."
+    if (goc / "app" / "gemini.py").exists():
+        assert "Google" in page and "Gemini" in page, (
+            "Mã còn gọi Gemini mà trang chính sách không nói. Hoặc chuyển mã "
+            "sang OpenAI, hoặc khai rõ tình trạng hiện tại."
         )
     else:
-        assert "Gemini" not in legal, "Đã bỏ Gemini khỏi mã thì bỏ khỏi LEGAL.md luôn."
+        assert "Gemini" not in page, (
+            "Đã bỏ Gemini khỏi mã thì bỏ khỏi trang chính sách luôn."
+        )
 
 
 def test_the_privacy_page_hands_cookies_off_to_the_cookie_policy(client):
