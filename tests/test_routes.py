@@ -142,6 +142,19 @@ def test_landing_roadmap_has_all_three_stops(client):
     assert page.count("Thay vào đó") == 3
 
 
+def test_the_landing_page_offers_no_demo_account(client):
+    """Tài khoản demo đã bị gỡ. Lời mời "chỉ muốn xem trước? dùng tài khoản
+    demo" vì thế dẫn người ta thẳng vào một biểu mẫu đăng nhập mà họ không có
+    mật khẩu để điền — ngõ cụt nằm ngay trên lối chuyển đổi chính."""
+    page = client.get("/").text
+    assert "tài khoản demo" not in page.lower()
+    assert "Demo nhanh" not in page
+
+    # Lời mời đúng: xem tình huống, việc đó thật sự không cần tài khoản.
+    assert "/kham-pha" in page
+    assert client.get("/kham-pha").status_code == 200
+
+
 def test_about_page_still_reaches_the_legal_documents(client):
     page = client.get("/ve-chung-toi").text
     assert "/chinh-sach-rieng-tu" in page

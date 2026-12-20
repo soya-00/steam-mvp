@@ -931,6 +931,12 @@
   position: relative;
 }
 
+/* JS gắn cờ này trước khi bắt đầu quan sát. Mọi thứ thuộc về hoạt ảnh nằm sau
+ * nó, nên trang vẫn đọc được trọn vẹn khi không có JavaScript. */
+.road[data-armed] {
+  --road-progress: 0%;
+}
+
 .road-spine {
   position: absolute;
   left: 1.4375rem;
@@ -941,25 +947,38 @@
   border-radius: 9999px;
 }
 
+/* Cùng lý do như .road-stop: không có JavaScript thì vạch tiến trình phải đầy,
+ * không phải rỗng. Khi JS nhận việc, `.road[data-armed]` kéo nó về 0% rồi tự
+ * chạy lên theo từng mục người đọc lướt qua. */
 .road-spine::after {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: var(--road-progress, 0%);
+  height: var(--road-progress, 100%);
   background: linear-gradient(var(--color-teal), var(--color-trunk));
   border-radius: 9999px;
   transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Mặc định là trạng thái CUỐI, không phải trạng thái đầu của hoạt ảnh.
+ *
+ * Chỗ cũ đặt `opacity: 0` ngay ở đây và chỉ hiện lại khi IntersectionObserver
+ * gắn `data-seen`. Không có JavaScript — máy trường khoá script, một request bị
+ * rớt, hay một lỗi JS ở đoạn trên trang — thì cả mục "Ba thứ GALS cố tình không
+ * có" biến mất vĩnh viễn, để lại một khoảng trắng cao 400px. Giờ phần ẩn chỉ
+ * bật lên khi JS đã nhận việc và tự gắn `data-armed`. */
 .road-stop {
   position: relative;
   padding-left: 4.25rem;
-  opacity: 0;
-  transform: translateY(14px);
   transition: opacity 520ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.road-stop[data-seen="1"] {
+.road[data-armed] .road-stop {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.road[data-armed] .road-stop[data-seen="1"] {
   opacity: 1;
   transform: none;
 }

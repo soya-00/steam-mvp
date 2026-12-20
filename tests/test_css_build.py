@@ -120,3 +120,43 @@ def test_printing_forces_the_light_palette():
     head = CSS[at : at + 900].replace(" ", "")
     # Bản rút gọn viết #ffffff thành #fff.
     assert "--c-paper:#fff" in head
+
+
+def test_scroll_reveal_content_is_visible_without_javascript():
+    """Nội dung không được bắt đầu ở trạng thái ẩn.
+
+    Chỗ cũ đặt `.road-stop { opacity: 0 }` làm mặc định và chỉ hiện lại khi
+    IntersectionObserver gắn `data-seen`. Không có JavaScript — máy trường khoá
+    script, một request bị rớt, một lỗi JS ở đoạn trên trang — thì cả mục "Ba
+    thứ GALS cố tình không có" biến mất vĩnh viễn, để lại một khoảng trắng.
+    """
+    khoi = re.search(r"\.road-stop\s*\{([^}]*)\}", CSS)
+    assert khoi, ".road-stop biến mất khỏi CSS build"
+    assert "opacity:0" not in khoi.group(1).replace(" ", ""), (
+        ".road-stop ẩn ngay từ mặc định — không có JavaScript là mất hẳn nội dung."
+    )
+
+    # Phần ẩn phải nằm sau cờ mà JavaScript tự gắn.
+    assert re.search(r"\.road\[data-armed\][^{]*\.road-stop\s*\{[^}]*opacity:\s*0", CSS), (
+        "Không thấy quy tắc ẩn nào gắn với [data-armed]."
+    )
+
+
+def test_the_script_arms_the_reveal_before_it_hides_anything():
+    """Bài trên chỉ đúng nếu có ai đó thật sự gắn cờ. Hai nửa phải khớp nhau."""
+    nguon = pathlib.Path("app/templates/partials/road.html").read_text(encoding="utf-8")
+    assert "dataset.armed" in nguon, "CSS chờ [data-armed] mà script không gắn."
+    # Và phải gắn sau nhánh giảm hiệu ứng, nếu không người tắt hiệu ứng vẫn bị
+    # ẩn rồi mới hiện.
+    assert nguon.index("prefers-reduced-motion") < nguon.index("dataset.armed")
+
+
+def test_the_progress_spine_is_full_rather_than_empty_without_javascript():
+    # CSS đã nén nên không có khoảng trắng; so khớp sau khi bỏ hết khoảng trắng.
+    gon = re.sub(r"\s+", "", CSS)
+    assert "var(--road-progress,100%)" in gon, (
+        "Vạch tiến trình mặc định rỗng — không có JavaScript thì nó trông như hỏng."
+    )
+    assert "--road-progress:0%" in gon, (
+        "Không thấy chỗ nào kéo vạch về 0% khi JavaScript nhận việc."
+    )

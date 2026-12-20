@@ -51,6 +51,12 @@
     return;
   }
 
+  // Nhận việc trước khi quan sát. CSS chỉ ẩn các mục khi thấy cờ này, nên nếu
+  // đoạn script không chạy được thì cả mục vẫn hiện đầy đủ — chỉ là không có
+  // hoạt ảnh. Phải đặt sau nhánh prefers-reduced-motion ở trên: người tắt hiệu
+  // ứng cũng cần thấy ngay, không cần ẩn rồi hiện.
+  road.dataset.armed = "1";
+
   var seen = 0;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
