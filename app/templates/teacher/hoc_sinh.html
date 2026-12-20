@@ -10,9 +10,9 @@
     {{ avatar_emoji.get(student.avatar_id, '🦊') }}
   </span>
   <div>
-    <h1 class="text-2xl text-ink">{{ student.name }}</h1>
+    <h1 class="text-2xl md:text-3xl text-ink">{{ student.name }}</h1>
     <p class="text-sm text-ink-soft">
-      {{ summary.entry_count }} bài nhật ký · {{ summary.submitted }} dự án đã nộp ·
+      {{ summary.entry_count }} bài đã nộp ·
       {{ badges|length }} huy hiệu
     </p>
   </div>
@@ -21,15 +21,20 @@
 <div class="lg:grid lg:grid-cols-[1fr_20rem] lg:gap-8 mt-8">
 
   <div class="min-w-0">
-    <h2 class="text-lg text-ink">Nhật ký tư duy</h2>
+    <h2 class="microlabel">Bài em đã nộp trong lớp này</h2>
     <p class="mt-1 text-sm text-ink-soft">
       Ghi lại trong lúc em làm. Đây là quá trình suy nghĩ, không phải bài nộp để chấm.
+    </p>
+    <p class="mt-1 text-sm text-ink-soft">
+      Chỉ hiện bài em <strong class="text-ink">đã nộp trong lớp của bạn</strong>. Phần em
+      viết mà chưa nộp, và bài em làm ở lớp khác hay tự làm một mình, thì bạn không đọc
+      được — đúng như GALS hứa với em lúc em vào lớp.
     </p>
 
     <div class="mt-3 grid gap-2">
       {% for e in summary.entries %}
       {% set sc = scenario_of.get(e.id) %}
-      <article class="card p-4">
+      <article class="tile p-4">
         <div class="flex flex-wrap items-center gap-2">
           <span class="chip {{ 'bg-teal-50 text-teal-700' if e.source == 'guided' else 'bg-amber-50 text-amber-900' }}">
             {{ 'Nhập vai' if e.source == 'guided' else 'Ý tưởng tự do' }}
@@ -46,17 +51,18 @@
             Nhắn riêng về bài này
           </summary>
           <form method="post" action="/giao-vien/hoc-sinh/{{ student.id }}/nhan-xet" class="mt-2">
+            {% include "partials/csrf.html" %}
             <input type="hidden" name="journal_entry_id" value="{{ e.id }}">
             <label for="nx-{{ e.id }}" class="sr-only">Lời nhắn</label>
             <textarea id="nx-{{ e.id }}" name="noi_dung" rows="3" required
                       placeholder="Chỉ em này đọc được. Nhắc một chỗ em nghĩ tốt thường có ích hơn là chỉ ra chỗ sai."
-                      class="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-faint"></textarea>
+                      class="w-full rounded-lg border border-field-line bg-paper-raised px-3 py-2 text-sm text-ink placeholder:text-ink-faint"></textarea>
             <button type="submit" class="btn btn-primary text-sm py-1.5 px-3 mt-2">Gửi lời nhắn</button>
           </form>
         </details>
       </article>
       {% else %}
-      <div class="card p-5">
+      <div class="tile p-5">
         <p class="text-sm text-ink-soft">Em này chưa bắt đầu tình huống nào.</p>
       </div>
       {% endfor %}
@@ -66,12 +72,12 @@
     <h2 class="mt-10 text-lg text-ink">Hồ sơ năng lực</h2>
     <div class="mt-3 grid gap-2">
       {% for p in portfolio %}
-      <div class="card p-4 branch-bar border-l-amber">
+      <div class="tile p-4">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="chip bg-paper text-ink-soft border border-hairline">
+          <span class="chip bg-sunken text-ink-soft border border-hairline">
             {{ category_labels.get(p.category, p.category) }}
           </span>
-          <span class="chip {{ 'bg-teal-50 text-teal-700' if p.shared else 'bg-paper text-ink-faint border border-hairline' }}">
+          <span class="chip {{ 'bg-teal-50 text-teal-700' if p.shared else 'bg-sunken text-ink-faint border border-hairline' }}">
             {{ 'Em đã chia sẻ' if p.shared else 'Em để riêng tư' }}
           </span>
         </div>
@@ -84,23 +90,49 @@
   </div>
 
   <aside class="mt-10 lg:mt-0">
-    <h2 class="text-lg text-ink">Lời nhắn đã gửi</h2>
+    <h2 class="microlabel">Lời nhắn đã gửi</h2>
     <div class="mt-3 grid gap-2">
       {% for n in notes %}
-      <div class="card p-4 bg-trunk-50 border-trunk-100">
+      <div class="tile p-4 bg-trunk-50 border-trunk-100">
         <p class="text-sm text-ink">{{ n.content }}</p>
-        <p class="mt-2 text-xs text-ink-faint">{{ n.created_at.strftime('%d/%m/%Y') }}</p>
+        <p class="mt-2 text-xs text-ink-faint">
+          {{ n.created_at.strftime('%d/%m/%Y') }}
+          {% if n.updated_at %}· đã sửa {{ n.updated_at.strftime('%d/%m/%Y') }}{% endif %}
+        </p>
+
+        <details class="mt-2">
+          <summary class="cursor-pointer text-xs text-ink-faint hover:text-ink">Sửa hoặc thu lại</summary>
+          <form method="post" action="/giao-vien/nhan-xet/{{ n.id }}/sua" class="mt-2">
+            {% include "partials/csrf.html" %}
+            <label for="sua-{{ n.id }}" class="sr-only">Sửa lời nhắn</label>
+            <textarea id="sua-{{ n.id }}" name="noi_dung" rows="3" required
+                      class="w-full rounded-lg border border-field-line bg-paper-raised px-3 py-2 text-sm text-ink">{{ n.content }}</textarea>
+            <p class="mt-1 text-xs text-ink-faint">
+              Em có thể đã đọc bản cũ rồi, nên chỗ em nhìn sẽ hiện thêm chữ <em>đã sửa</em>.
+            </p>
+            <button type="submit" class="text-sm font-semibold text-trunk hover:underline mt-1">
+              Lưu lời nhắn
+            </button>
+          </form>
+          <form method="post" action="/giao-vien/nhan-xet/{{ n.id }}/xoa" class="mt-2">
+            {% include "partials/csrf.html" %}
+            <button type="submit" class="text-sm font-semibold text-trunk hover:underline">
+              Thu lại lời nhắn này
+            </button>
+          </form>
+        </details>
       </div>
       {% else %}
-      <div class="card p-4"><p class="text-sm text-ink-soft">Chưa gửi lời nhắn nào.</p></div>
+      <div class="tile p-4"><p class="text-sm text-ink-soft">Chưa gửi lời nhắn nào.</p></div>
       {% endfor %}
     </div>
 
     <form method="post" action="/giao-vien/hoc-sinh/{{ student.id }}/nhan-xet" class="mt-4">
+      {% include "partials/csrf.html" %}
       <label for="nhan-xet-chung" class="block text-sm font-medium text-ink mb-1">Nhắn chung</label>
       <textarea id="nhan-xet-chung" name="noi_dung" rows="3" required
                 placeholder="Lời nhắn không gắn với bài cụ thể nào."
-                class="w-full rounded-lg border border-hairline bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-faint"></textarea>
+                class="w-full rounded-lg border border-field-line bg-paper-raised px-3 py-2 text-sm text-ink placeholder:text-ink-faint"></textarea>
       <button type="submit" class="btn btn-ghost text-sm py-1.5 px-3 mt-2">Gửi</button>
     </form>
 

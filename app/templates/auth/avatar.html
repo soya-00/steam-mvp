@@ -4,7 +4,7 @@
 {% block content %}
 <div class="max-w-lg mx-auto">
 
-  <a href="/" class="font-display font-extrabold text-xl text-trunk">◈ GALS</a>
+  <a href="/" class="font-display font-extrabold text-xl text-trunk"><span class="wordmark">GALS</span></a>
 
   <div class="card p-6 mt-6">
     <p class="chip bg-teal-50 text-teal-700">Bước cuối</p>
@@ -19,11 +19,13 @@
     </p>
     {% elif ma_lop %}
     <p class="mt-4 chip bg-amber-50 text-amber-900">
-      Chưa tìm thấy mã lớp &ldquo;{{ ma_lop }}&rdquo; — bạn vẫn tiếp tục được, tham gia lớp sau cũng không sao.
+      Chưa tìm thấy mã lớp &ldquo;{{ ma_lop }}&rdquo; — bạn vẫn tiếp tục được. Vào lớp sau ở
+      mục <em>Lớp của tôi</em> trong trang tài khoản.
     </p>
     {% endif %}
 
     <form method="post" action="/chon-avatar" class="mt-5">
+      {% include "partials/csrf.html" %}
       <input type="hidden" name="ma_lop" value="{{ ma_lop }}">
       <fieldset>
         <legend class="sr-only">Danh sách avatar</legend>
@@ -32,8 +34,8 @@
           <label class="cursor-pointer">
             <input type="radio" name="avatar_id" value="{{ a.id }}"
                    class="sr-only peer" {% if loop.first %}checked{% endif %}>
-            <span class="flex flex-col items-center gap-1 rounded-xl border-2 border-hairline
-                         bg-paper py-3 transition peer-checked:border-teal peer-checked:bg-teal-50
+            <span class="flex flex-col items-center gap-1 rounded-xl border-2 border-field-line
+                         bg-sunken py-3 transition peer-checked:border-teal peer-checked:bg-teal-50
                          peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-teal">
               <span class="text-3xl" aria-hidden="true">{{ a.emoji }}</span>
               <span class="text-xs text-ink-soft">{{ a.label }}</span>

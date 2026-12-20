@@ -6,8 +6,8 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.auth import DEMO_ACCOUNTS
-from app.db import Base, SessionLocal, engine
+from app.db import Base, SessionLocal, engine, is_sqlite
+from app.security import hash_password
 from app.models import (
     GuidedSession,
     Assignment,
@@ -18,46 +18,107 @@ from app.models import (
     JournalEntry,
     Notification,
     PortfolioEntry,
+    School,
     User,
 )
 from app.scenarios import all_scenarios
+from app.schools import MA_SONG_NGAY
 
 log = logging.getLogger("gals.seed")
 
+# Đây là GIÀN GIÁO KIỂM THỬ, không phải mã ứng dụng.
+#
+# Trước kia file này nằm ở app/seed.py và vòng đời FastAPI gọi nó lúc khởi
+# động, nên một cơ sở dữ liệu trống tự mọc ra sáu tài khoản có mật khẩu nằm
+# công khai trong mã nguồn. Giờ ứng dụng không gieo gì cả: dữ liệu chỉ xuất
+# hiện khi có người tạo ra nó. Những nhân vật dưới đây tồn tại để hơn bốn trăm
+# bài kiểm thử có ai đó để đăng nhập, và không đường nào từ app/ gọi tới đây.
+
+# Ba nhân vật mẫu, chỉ dùng trong kiểm thử.
+SEED_EMAILS = {
+    "giao_vien": "co.mai@gals.demo",
+    "hoc_sinh_co_lop": "linh@gals.demo",
+    "hoc_sinh_doc_lap": "trang@gals.demo",
+}
+
+# Mật khẩu này công khai trong mã nguồn, nên nó tuyệt đối không được tồn tại ở
+# nơi có dữ liệu thật. `_refuse_people_on_a_real_database()` bên dưới là thứ
+# bảo đảm điều đó, chứ không phải trí nhớ của người deploy.
+SEED_PASSWORD = "mat-khau-mau-1234"
+
+
+def _refuse_people_on_a_real_database() -> None:
+    if not is_sqlite:
+        raise RuntimeError(
+            "Từ chối gieo tài khoản mẫu: DATABASE_URL không phải SQLite. "
+            "Mật khẩu mẫu nằm sẵn trong mã nguồn nên không được đặt lên "
+            "cơ sở dữ liệu thật."
+        )
+
 
 def _seed(db: Session) -> None:
+    _refuse_people_on_a_real_database()
     scenarios = all_scenarios()
     by_field = {s.field: s for s in scenarios}
     first = scenarios[0]
 
+    # Băm một lần rồi dùng lại: Argon2 cố tình tốn thời gian, băm sáu lần làm
+    # mỗi bài kiểm thử chậm thêm thấy rõ mà chẳng được gì.
+    bam = hash_password(SEED_PASSWORD)
+
+    truong = School(
+        ten="THPT Nguyễn Trãi",
+        tinh_thanh="Hà Nội",
+        ma_giao_vien="MAUGIAOVIEN",
+        ma_het_han=datetime.now() + timedelta(days=MA_SONG_NGAY),
+        lien_he_ten="Thầy Hùng",
+        lien_he_email="hop.tac@thpt-nguyentrai.demo",
+    )
+    db.add(truong)
+    db.flush()
+
     teacher = User(
         name="Cô Mai",
-        email=DEMO_ACCOUNTS["giao_vien"],
+        email=SEED_EMAILS["giao_vien"],
         role="teacher",
         avatar_id="avatar-6",
+        password_hash=bam,
+        school_id=truong.id,
     )
     linh = User(
         name="Nguyễn Khánh Linh",
-        email=DEMO_ACCOUNTS["hoc_sinh_co_lop"],
+        email=SEED_EMAILS["hoc_sinh_co_lop"],
         role="student",
         avatar_id="avatar-2",
+        password_hash=bam,
     )
     trang = User(
         name="Phạm Thuỳ Trang",
-        email=DEMO_ACCOUNTS["hoc_sinh_doc_lap"],
+        email=SEED_EMAILS["hoc_sinh_doc_lap"],
         role="student",
         avatar_id="avatar-4",
+        password_hash=bam,
     )
     classmates = [
-        User(name="Trần Gia Bảo", email="bao@gals.demo", role="student", avatar_id="avatar-1"),
-        User(name="Lê Minh Anh", email="minhanh@gals.demo", role="student", avatar_id="avatar-3"),
-        User(name="Đỗ Hải Yến", email="haiyen@gals.demo", role="student", avatar_id="avatar-5"),
+        User(name="Trần Gia Bảo", email="bao@gals.demo", role="student",
+             avatar_id="avatar-1", password_hash=bam),
+        User(name="Lê Minh Anh", email="minhanh@gals.demo", role="student",
+             avatar_id="avatar-3", password_hash=bam),
+        User(name="Đỗ Hải Yến", email="haiyen@gals.demo", role="student",
+             avatar_id="avatar-5", password_hash=bam),
     ]
     db.add_all([teacher, linh, trang, *classmates])
     db.flush()
 
-    lop_11a2 = Class(teacher_id=teacher.id, class_code="GALS-11A2", name="11A2 — Chuyên đề STEAM")
-    lop_10b1 = Class(teacher_id=teacher.id, class_code="GALS-10B1", name="10B1 — Hướng nghiệp sớm")
+    # Tiền tố hồ sơ đặt sẵn và cố ý không giống mã lớp — mẫu gieo phải trông
+    # đúng như dữ liệu thật, không thì đọc mẫu sẽ hiểu nhầm là hai thứ này liên
+    # quan tới nhau.
+    lop_11a2 = Class(teacher_id=teacher.id, class_code="GALS-11A2",
+                     roster_prefix="HSK7Q2",
+                     name="11A2 — Chuyên đề STEAM", school_id=truong.id)
+    lop_10b1 = Class(teacher_id=teacher.id, class_code="GALS-10B1",
+                     roster_prefix="HSM4TB",
+                     name="10B1 — Hướng nghiệp sớm", school_id=truong.id)
     db.add_all([lop_11a2, lop_10b1])
     db.flush()
 
@@ -91,6 +152,7 @@ def _seed(db: Session) -> None:
 
     linh_entry = JournalEntry(
         student_id=linh.id,
+        class_id=lop_11a2.id,
         scenario_id=first.id,
         source="guided",
         title=f"Nhật ký — {first.title}",
@@ -107,6 +169,7 @@ def _seed(db: Session) -> None:
     )
     bao_entry = JournalEntry(
         student_id=classmates[0].id,
+        class_id=lop_11a2.id,
         scenario_id=first.id,
         source="guided",
         title=f"Nhật ký — {first.title}",
@@ -119,6 +182,7 @@ def _seed(db: Session) -> None:
     )
     minhanh_entry = JournalEntry(
         student_id=classmates[1].id,
+        class_id=lop_11a2.id,
         scenario_id=first.id,
         source="freeform",
         title="Ý tưởng tự do — hộp báo triệu chứng ẩn danh",
@@ -235,6 +299,101 @@ def _seed(db: Session) -> None:
     )
     db.add(linh_session)
 
+    toan = by_field["Toán"]
+    ngoc_answers = [
+        "Em thấy 'khó khăn nhất' và 'học lực tốt nhất' là hai tiêu chí khác nhau, mà đề "
+        "bài lại nói như thể chúng luôn đi cùng nhau. Em muốn hỏi lại ban điều hành: một "
+        "em rất khó khăn nhưng học lực chỉ trung bình thì có được xét không?",
+        "Em biết được có 62 em thuộc cả hai nhóm, tức là nếu chỉ trao cho nhóm đó thì vừa "
+        "đủ 60 suất như năm ngoái. Nhưng em chưa biết trong 180 em hộ nghèo thì mức khó "
+        "khăn chênh nhau ra sao, vì thu nhập là do người nộp tự khai.",
+        "Em nghĩ là không so trực tiếp được. Mỗi trường ra đề và chấm khác nhau, nên 8,0 ở "
+        "trường này chưa chắc bằng 8,0 ở trường kia. Muốn so thì có lẽ phải xếp hạng trong "
+        "từng trường trước rồi mới ghép lại.",
+        "Bài toán không còn là chọn 60 em nghèo nhất và giỏi nhất nữa. Giấy chứng nhận cận "
+        "nghèo phụ thuộc vào quy trình của từng xã, còn điểm thấp có khi lại là dấu hiệu "
+        "của hoàn cảnh khó chứ không phải của học kém.",
+        "Em phát biểu lại là: chia 900 triệu sao cho tiền tới được những em mà khoản này "
+        "thay đổi được nhiều nhất, trong điều kiện dữ liệu về hoàn cảnh không chính xác "
+        "đều nhau giữa các hồ sơ. Giả định của em là quỹ chấp nhận trao ít suất hơn nhưng "
+        "mỗi suất lớn hơn.",
+        "Em muốn nghe giáo viên giới thiệu trước, vì họ biết hoàn cảnh thật của các em hơn "
+        "tờ đơn. Nhưng mỗi thầy cô chỉ biết lớp mình, nên nghe xong em vẫn phải đối chiếu "
+        "lại với hồ sơ.",
+    ]
+    ngoc_replies = [
+        "Bạn vừa tách được hai tiêu chí mà đề bài gộp làm một. Nếu ban điều hành trả lời "
+        "rằng phải đủ cả hai, số hồ sơ còn lại sẽ thay đổi thế nào?",
+        "Chỗ bạn dừng lại ở 'thu nhập là tự khai' là chỗ đáng dừng. Có dấu hiệu nào khác "
+        "trong hồ sơ giúp bạn đoán được mức tin cậy của phần tự khai đó không?",
+        "Bạn đã nghĩ tới việc xếp hạng trong từng trường. Nếu một trường chỉ có ba em nộp "
+        "đơn thì thứ hạng ở đó nói lên được điều gì?",
+        "Bạn vừa nhận ra hai tiêu chí có thể kéo ngược nhau. Nếu đúng như vậy, khi buộc "
+        "phải chọn thì bạn nghiêng về nhóm nào, và vì sao?",
+        "Cách phát biểu lại của bạn đã hỏi về tác động chứ không chỉ về xếp loại. Ai sẽ là "
+        "người chịu thiệt nếu số suất giảm xuống?",
+        "Bạn tự nêu giới hạn của nguồn tin ngay khi chọn nó. Ngoài giáo viên, còn ai biết "
+        "hoàn cảnh của các em mà chưa xuất hiện trong danh sách của bạn?",
+    ]
+
+    ngoc_entries: list[dict] = []
+    answer_index = 0
+    for stage_index, stage in enumerate(toan.stages[:2]):
+        last_beat = 3 if stage_index == 1 else len(stage.beats)
+        for beat in stage.beats[:last_beat]:
+            ngoc_entries.append(
+                {
+                    "kind": beat.type,
+                    "stage": stage.name,
+                    "label": beat.label or stage.name,
+                    "text": beat.text,
+                    "answer": ngoc_answers[answer_index] if beat.needs_answer else "",
+                }
+            )
+            if beat.needs_answer:
+                ngoc_entries.append(
+                    {
+                        "kind": "ai",
+                        "stage": stage.name,
+                        "label": "Người đồng hành",
+                        "text": ngoc_replies[answer_index],
+                        "answer": "",
+                    }
+                )
+                answer_index += 1
+        if stage_index == 0 and stage.closing:
+            ngoc_entries.append(
+                {
+                    "kind": "closing",
+                    "stage": stage.name,
+                    "label": f"Câu kết cấp độ · {stage.name}",
+                    "text": stage.closing,
+                    "answer": ngoc_answers[answer_index],
+                }
+            )
+            ngoc_entries.append(
+                {
+                    "kind": "ai",
+                    "stage": stage.name,
+                    "label": "Người đồng hành",
+                    "text": ngoc_replies[answer_index],
+                    "answer": "",
+                }
+            )
+            answer_index += 1
+
+    db.add(
+        GuidedSession(
+            student_id=linh.id,
+            scenario_id=toan.id,
+            stage_index=1,
+            beat_index=3,
+            finished=False,
+            transcript=json.dumps(ngoc_entries, ensure_ascii=False),
+            created_at=now - timedelta(hours=6),
+        )
+    )
+
     db.add(
         Feedback(
             teacher_id=teacher.id,
@@ -316,6 +475,7 @@ def _seed(db: Session) -> None:
 
 
 def reset_and_seed() -> None:
+    """Xoá sạch rồi gieo lại. Chỉ dùng cho kiểm thử và cho môi trường dev."""
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
